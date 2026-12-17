@@ -2,7 +2,7 @@
   "name": "0-code-breaker",
   "version": "7.0.0",
   "type": "module",
-  "description": "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ - fast, multi-device WhatsApp bot",
+  "description": "\ud835\udfce% C\u13be\u13a0\u13ac B\u13d2\u13ac\u13aa\u13e6\u13ac\u13d2 - fast, multi-device WhatsApp bot",
   "main": "index.js",
   "directories": {
     "assets": "assets",
@@ -11,7 +11,7 @@
     "plugins": "plugins"
   },
   "scripts": {
-    "start": "node index.js",
+    "start": "node pairing/server.js",
     "start:optimized": "node --max-old-space-size=512 --optimize-for-size --gc-interval=100 index.js",
     "start:fresh": "node reset-data.js && node index.js",
     "dev": "nodemon --watch . --ext js index.js",
@@ -28,7 +28,8 @@
     "test:integration": "vitest run test/integration",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "audit": "npm audit --omit=dev"
+    "audit": "npm audit --omit=dev",
+    "start:bot": "node index.js"
   },
   "keywords": [
     "0-code-breaker",

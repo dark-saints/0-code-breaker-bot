@@ -1,10 +1,10 @@
 // 𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ - Pairing Web App
-// Generates a WhatsApp pairing code and a SESSION_ID (CB~ format) for the bot.
+// Public one-deployment pairing portal. Saves Baileys credentials directly to ./session.
 import express from 'express';
 import { randomUUID } from 'crypto';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
+import { spawn } from 'child_process';
 import pino from 'pino';
 import makeWASocket, {
     useMultiFileAuthState,
@@ -16,9 +16,12 @@ import makeWASocket, {
 
 const PORT = Number(process.env.PORT) || 3000;
 const SESSION_TTL = 10 * 60 * 1000; // 10 minutes
+const SESSION_DIR = path.join(process.cwd(), 'session');
+let botProcess = null;
+let deploymentStarting = false;
 const logger = pino({ level: 'silent' });
 
-const sessions = new Map(); // token -> { status, code, sessionId, dir, sock, error, timer }
+const sessions = new Map(); // token -> { status, code, dir, sock, error, timer }
 
 const app = express();
 app.use(express.json({ limit: '10kb' }));
@@ -38,7 +41,9 @@ let lastPairError = null;
 async function startPair(number) {
     lastPairError = null;
     const token = randomUUID();
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cbpair-'));
+    if (deploymentStarting || botProcess) throw new Error('This deployment is already connecting or running.');
+    fs.mkdirSync(SESSION_DIR, { recursive: true });
+    const dir = SESSION_DIR;
     const { state, saveCreds } = await useMultiFileAuthState(dir);
     const { version } = await fetchLatestBaileysVersion();
 
@@ -55,7 +60,7 @@ async function startPair(number) {
         syncFullHistory: false
     });
 
-    const entry = { status: 'waiting', code: null, sessionId: null, dir, sock, error: null };
+    const entry = { status: 'waiting', code: null, dir, sock, error: null };
     sessions.set(token, entry);
     entry.timer = setTimeout(() => cleanup(token), SESSION_TTL);
 
@@ -65,11 +70,30 @@ async function startPair(number) {
         const { connection, lastDisconnect } = update;
         if (connection === 'open') {
             try {
-                const raw = JSON.parse(fs.readFileSync(path.join(dir, 'creds.json'), 'utf8'));
-                entry.sessionId = 'CB~' + Buffer.from(JSON.stringify({ creds: raw })).toString('base64');
+                await saveCreds();
                 entry.status = 'ready';
-                // keep socket alive for a while so WhatsApp registers the device, then close
-                setTimeout(() => { try { sock.end(undefined); } catch {} }, 45000);
+                deploymentStarting = true;
+                clearTimeout(entry.timer);
+                // Release the web port, then start the normal bot using the saved ./session files.
+                setTimeout(async () => {
+                    try { sock.end(undefined); } catch {}
+                    try {
+                        await new Promise(resolve => appServer.close(resolve));
+                        botProcess = spawn(process.execPath, ['index.js'], {
+                            cwd: process.cwd(),
+                            env: { ...process.env, OWNER_NUMBER: number },
+                            stdio: 'inherit'
+                        });
+                        botProcess.on('exit', code => {
+                            console.error(`[BOT] Process exited with code ${code}`);
+                            botProcess = null;
+                            deploymentStarting = false;
+                        });
+                    } catch (error) {
+                        console.error('[BOT] Could not start bot:', error.message);
+                        deploymentStarting = false;
+                    }
+                }, 10000);
             } catch (e) {
                 entry.status = 'error';
                 entry.error = 'Could not read credentials';
@@ -126,11 +150,11 @@ app.get('/api/session', (req, res) => {
     const s = sessions.get(String(req.query.token || ''));
     if (!s) return res.status(404).json({ status: 'expired' });
     if (s.status === 'error') return res.json({ status: 'error', error: s.error });
-    res.json({ status: s.status, sessionId: s.sessionId });
+    res.json({ status: s.status });
 });
 
 app.get('/health', (_, res) => res.json({ ok: true }));
 
-app.listen(PORT, '0.0.0.0', () => console.log(`[PAIRING] 𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ pairing server on port ${PORT}`));
+const appServer = app.listen(PORT, '0.0.0.0', () => console.log(`[PAIRING] 𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ pairing website on port ${PORT}`));
 
-process.on('unhandledRejection', () => {});
+process.on('unhandledRejection', error => console.error('[PAIRING] Unhandled rejection:', error?.message || error));
