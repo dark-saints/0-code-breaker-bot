@@ -1,0 +1,14 @@
+{
+  "name": "code-breaker-pairing",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pairing web app for 𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ WhatsApp bot",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "express": "^4.21.2",
+    "pino": "^9.6.0"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "name": "0-code-breaker",
+  "description": "Fast multi-device WhatsApp bot: 𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ",
+  "logo": "https://raw.githubusercontent.com/dark-saints/0-code-breaker-bot/main/assets/logo.png",
+  "docs": "https://github.com/dark-saints/0-code-breaker#readme",
+  "keywords": [
+    "whatsapp-bot",
+    "baileys",
+    "code-breaker"
+  ],
+  "success_url": "/",
+  "repository": "https://github.com/dark-saints/0-code-breaker-bot",
+  "stack": "container",
+  "env": {
+    "SESSION_ID": {
+      "description": "WhatsApp session ID / credentials (required).",
+      "required": true,
+      "value": ""
+    },
+    "OWNER_NUMBER": {
+      "description": "Your WhatsApp number with country code (e.g. 254712345678) - gives you owner/admin access.",
+      "required": true,
+      "value": ""
+    },
+    "BOT_OWNER": {
+      "description": "Your display name shown in bot messages.",
+      "required": false,
+      "value": "Silent Storm"
+    },
+    "BOT_NAME": {
+      "description": "Bot display name.",
+      "required": false,
+      "value": "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ"
+    },
+    "PACKNAME": {
+      "description": "Sticker pack name.",
+      "required": false,
+      "value": "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ"
+    },
+    "PREFIXES": {
+      "description": "Command prefixes, comma separated.",
+      "required": false,
+      "value": ".,!,/,#"
+    },
+    "COMMAND_MODE": {
+      "description": "public = everyone can use, private = owner only.",
+      "required": false,
+      "value": "public"
+    },
+    "TIMEZONE": {
+      "description": "Your timezone.",
+      "required": false,
+      "value": "Africa/Nairobi"
+    },
+    "CHANNEL_LINK": {
+      "description": "Your WhatsApp channel link.",
+      "required": false,
+      "value": "https://whatsapp.com/channel/120363433928485564@newsletter"
+    },
+    "CHANNEL_INVITE_KEY": {
+      "description": "Your channel JID (the part after /channel/).",
+      "required": false,
+      "value": "120363433928485564"
+    },
+    "REPO_LINK": {
+      "description": "Your GitHub repository.",
+      "required": false,
+      "value": "https://github.com/dark-saints/0-code-breaker-bot"
+    },
+    "UPDATE_URL": {
+      "description": "Update zip URL used by .update.",
+      "required": false,
+      "value": "https://github.com/dark-saints/0-code-breaker-bot/archive/refs/heads/main.zip"
+    },
+    "DATABASE_URL": {
+      "description": "MongoDB / PostgreSQL / MySQL URL (optional).",
+      "required": false,
+      "value": ""
+    },
+    "REMOVEBG_KEY": {
+      "description": "remove.bg API key (optional, for .removebg).",
+      "required": false,
+      "value": ""
+    }
+  }
+}

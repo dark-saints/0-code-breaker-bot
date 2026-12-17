@@ -1,0 +1,32 @@
+app = "code-breaker"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SESSION_ID = ""
+  OWNER_NUMBER = ""
+  BOT_OWNER = "Silent Storm"
+  BOT_NAME = "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ"
+  PACKNAME = "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ"
+  PREFIXES = ".,!,/,#"
+  COMMAND_MODE = "public"
+  TIMEZONE = "Africa/Nairobi"
+  CHANNEL_LINK = "https://whatsapp.com/channel/120363433928485564@newsletter"
+  CHANNEL_INVITE_KEY = "120363433928485564"
+  REPO_LINK = "https://github.com/dark-saints/0-code-breaker"
+  UPDATE_URL = "https://github.com/dark-saints/0-code-breaker/archive/refs/heads/main.zip"
+  DATABASE_URL = ""
+  REMOVEBG_KEY = ""
+
+[http_service]
+  internal_port = 5000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

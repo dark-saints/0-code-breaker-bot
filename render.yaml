@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: code-breaker
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SESSION_ID
+        value: ""
+      - key: OWNER_NUMBER
+        value: ""
+      - key: BOT_OWNER
+        value: "Silent Storm"
+      - key: BOT_NAME
+        value: "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ"
+      - key: PACKNAME
+        value: "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ"
+      - key: PREFIXES
+        value: ".,!,/,#"
+      - key: COMMAND_MODE
+        value: "public"
+      - key: TIMEZONE
+        value: "Africa/Nairobi"
+      - key: CHANNEL_LINK
+        value: "https://whatsapp.com/channel/120363433928485564@newsletter"
+      - key: CHANNEL_INVITE_KEY
+        value: "120363433928485564"
+      - key: REPO_LINK
+        value: "https://github.com/dark-saints/0-code-breaker"
+      - key: UPDATE_URL
+        value: "https://github.com/dark-saints/0-code-breaker/archive/refs/heads/main.zip"
+      - key: DATABASE_URL
+        value: ""
+      - key: REMOVEBG_KEY
+        value: ""
+    startCommand: npm run start:optimized

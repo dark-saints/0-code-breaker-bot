@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ · Pairing</title>
+<style>
+  :root { --bg:#05070d; --card:#0d1220; --line:#1f2a44; --accent:#22d3ee; --accent2:#a855f7; --ok:#22c55e; --text:#e5e7eb; --muted:#8b95ab; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family: ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif; color:var(--text);
+    background: radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.18), transparent 60%),
+                radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.18), transparent 60%), var(--bg);
+    display:flex; align-items:center; justify-content:center; padding:24px; }
+  .wrap { width:100%; max-width:560px; }
+  .badge { display:inline-flex; gap:8px; align-items:center; padding:6px 14px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 10px var(--ok); }
+  h1 { margin:18px 0 6px; font-size:34px; line-height:1.15; letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p.sub { margin:0 0 22px; color:var(--muted); }
+  .card { background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)); border:1px solid var(--line); border-radius:18px; padding:22px; backdrop-filter: blur(6px); }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .row { display:flex; gap:10px; }
+  input { flex:1; padding:14px 16px; border-radius:12px; border:1px solid var(--line); background:#080c17; color:var(--text); font-size:16px; outline:none; }
+  input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(34,211,238,.15); }
+  button { padding:14px 20px; border:0; border-radius:12px; font-weight:700; font-size:15px; cursor:pointer; color:#05070d;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  button:disabled { opacity:.6; cursor:wait; }
+  .ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  .code { margin-top:18px; padding:18px; border-radius:14px; border:1px dashed var(--accent); background:rgba(34,211,238,.06); display:none; }
+  .code b { display:block; font-size:30px; letter-spacing:6px; margin-top:6px; color:var(--accent); }
+  ol { margin:12px 0 0; padding-left:20px; color:var(--muted); font-size:14px; line-height:1.8; }
+  .session { margin-top:18px; display:none; }
+  textarea { width:100%; height:96px; border-radius:12px; border:1px solid var(--line); background:#080c17; color:var(--accent); padding:12px; font-size:12px; word-break:break-all; resize:vertical; }
+  .msg { margin-top:12px; font-size:14px; min-height:20px; }
+  .err { color:#f87171; } .good { color:var(--ok); }
+  .foot { margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; }
+  .foot a { color:var(--muted); font-size:13px; text-decoration:none; border:1px solid var(--line); padding:8px 12px; border-radius:10px; }
+  .foot a:hover { color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge"><span class="dot"></span> Pairing Service</span>
+  <h1>𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ</h1>
+  <p class="sub">Get your WhatsApp pairing code and SESSION_ID in seconds.</p>
+
+  <div class="card">
+    <label for="num">Your WhatsApp number (with country code)</label>
+    <div class="row">
+      <input id="num" inputmode="numeric" placeholder="254712345678" autocomplete="tel" />
+      <button id="go">Get code</button>
+    </div>
+
+    <div class="code" id="codeBox">
+      <span style="color:var(--muted);font-size:13px">YOUR PAIRING CODE</span>
+      <b id="code"></b>
+      <ol>
+        <li>Open WhatsApp → <b>Linked devices</b> → <b>Link a device</b> → <b>Link with phone number</b></li>
+        <li>Enter the code above.</li>
+        <li>Wait here. Your SESSION_ID appears below once connected.</li>
+      </ol>
+    </div>
+
+    <div class="session" id="sessBox">
+      <label>SESSION_ID (copy this into your bot's .env)</label>
+      <textarea id="sess" readonly></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="copy" class="ghost">Copy SESSION_ID</button>
+      </div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="foot">
+    <a href="https://whatsapp.com/channel/120363433928485564@newsletter" target="_blank" rel="noopener">WhatsApp Channel</a>
+    <a href="https://github.com/dark-saints/0-code-breaker-bot" target="_blank" rel="noopener">GitHub Repository</a>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let token = null, poll = null;
+const setMsg = (t, cls='') => { $('msg').className = 'msg ' + cls; $('msg').textContent = t; };
+
+$('go').onclick = async () => {
+  const number = $('num').value.replace(/[^0-9]/g, '');
+  if (number.length < 8) return setMsg('Enter your number with country code.', 'err');
+  $('go').disabled = true; $('codeBox').style.display = 'none'; $('sessBox').style.display = 'none';
+  setMsg('Requesting code...');
+  try {
+    const r = await fetch('/api/pair', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ number }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Failed');
+    token = d.token;
+    $('code').textContent = d.code;
+    $('codeBox').style.display = 'block';
+    setMsg('Code created. Enter it in WhatsApp now.');
+    poll = setInterval(check, 3000);
+  } catch (e) { setMsg(e.message, 'err'); }
+  $('go').disabled = false;
+};
+
+async function check() {
+  if (!token) return;
+  try {
+    const r = await fetch('/api/session?token=' + encodeURIComponent(token));
+    if (!r.ok) { clearInterval(poll); setMsg('Session expired. Request a new code.', 'err'); return; }
+    const d = await r.json();
+    if (d.status === 'ready') {
+      clearInterval(poll);
+      $('sess').value = d.sessionId;
+      $('sessBox').style.display = 'block';
+      setMsg('Connected. Copy your SESSION_ID below.', 'good');
+    } else if (d.status === 'error') {
+      clearInterval(poll); setMsg(d.error || 'Pairing failed.', 'err');
+    }
+  } catch {}
+}
+
+$('copy').onclick = async () => {
+  await navigator.clipboard.writeText($('sess').value);
+  setMsg('Copied!', 'good');
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{
+  "name": "code-breaker",
+  "type": "WEB",
+  "strategy": {
+    "type": "DEPLOYMENT_STRATEGY_TYPE_ROLLING"
+  },
+  "routes": [
+    {
+      "port": 5000,
+      "path": "/",
+      "security_policies": null
+    }
+  ],
+  "ports": [
+    {
+      "port": 5000,
+      "protocol": "http"
+    }
+  ],
+  "proxy_ports": [],
+  "env": [
+    {
+      "key": "SESSION_ID",
+      "value": ""
+    },
+    {
+      "key": "OWNER_NUMBER",
+      "value": ""
+    },
+    {
+      "key": "BOT_OWNER",
+      "value": "Silent Storm"
+    },
+    {
+      "key": "BOT_NAME",
+      "value": "𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ"
+    },
+    {
+      "key": "COMMAND_MODE",
+      "value": "public"
+    },
+    {
+      "key": "TIMEZONE",
+      "value": "Africa/Nairobi"
+    },
+    {
+      "key": "CHANNEL_LINK",
+      "value": "https://whatsapp.com/channel/120363433928485564@newsletter"
+    },
+    {
+      "key": "CHANNEL_INVITE_KEY",
+      "value": "120363433928485564"
+    },
+    {
+      "key": "REPO_LINK",
+      "value": "https://github.com/dark-saints/0-code-breaker"
+    },
+    {
+      "key": "UPDATE_URL",
+      "value": "https://github.com/dark-saints/0-code-breaker/archive/refs/heads/main.zip"
+    },
+    {
+      "key": "DATABASE_URL",
+      "value": ""
+    }
+  ],
+  "regions": [
+    "fra"
+  ],
+  "scalings": [
+    {
+      "scopes": [
+        "region:fra"
+      ],
+      "min": 0,
+      "max": 1,
+      "targets": [
+        {
+          "sleep_idle_delay": {
+            "value": 0,
+            "deep_sleep_value": 3900,
+            "light_sleep_value": 0
+          }
+        }
+      ]
+    }
+  ],
+  "instance_types": [
+    {
+      "scopes": [
+        "region:fra"
+      ],
+      "type": "free"
+    }
+  ],
+  "health_checks": [
+    {
+      "grace_period": 5,
+      "interval": 30,
+      "restart_limit": 3,
+      "timeout": 5,
+      "tcp": {
+        "port": 5000
+      }
+    }
+  ],
+  "volumes": [],
+  "config_files": [],
+  "skip_cache": false,
+  "git": {
+    "repository": "github.com/dark-saints/0-code-breaker",
+    "branch": "main",
+    "docker": {
+      "dockerfile": "Dockerfile",
+      "privileged": false
+    }
+  }
+}
